@@ -1,0 +1,14 @@
+[00:05:54.492] Server  ERROR   ⨯ Error: Cannot find module 'next/dist/client/components/builtin/global-not-found'
+Require stack:
+- /Users/langmop/Desktop/projects/accountable/node_modules/next/dist/server/dev/on-demand-entry-handler.js
+- /Users/langmop/Desktop/projects/accountable/node_modules/next/dist/server/dev/hot-reloader-turbopack.js
+- /Users/langmop/Desktop/projects/accountable/node_modules/next/dist/server/lib/router-utils/setup-dev-bundler.js
+- /Users/langmop/Desktop/projects/accountable/node_modules/next/dist/server/lib/router-server.js
+- /Users/langmop/Desktop/projects/accountable/node_modules/next/dist/server/lib/start-server.js
+[00:05:54.582] Server  ERROR   ⨯ Error: Cannot find module 'next/dist/client/components/builtin/global-not-found'
+Require stack:
+- /Users/langmop/Desktop/projects/accountable/node_modules/next/dist/server/dev/on-demand-entry-handler.js
+- /Users/langmop/Desktop/projects/accountable/node_modules/next/dist/server/dev/hot-reloader-turbopack.js
+- /Users/langmop/Desktop/projects/accountable/node_modules/next/dist/server/lib/router-utils/setup-dev-bundler.js
+- /Users/langmop/Desktop/projects/accountable/node_modules/next/dist/server/lib/router-server.js
+- /Users/langmop/Desktop/projects/accountable/node_modules/next/dist/server/lib/start-server.js
