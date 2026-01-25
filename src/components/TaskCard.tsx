@@ -1,4 +1,4 @@
-import { Code2, Wrench, Dumbbell, Clock, CheckCircle2 } from 'lucide-react';
+import { Code2, Wrench, Dumbbell, Clock, CheckCircle2, FileText } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +16,7 @@ const iconMap = {
   code: Code2,
   project: Wrench,
   gym: Dumbbell,
+  other: FileText,
 };
 
 export function TaskCard({ task, completed, completionTime, onToggle }: TaskCardProps) {

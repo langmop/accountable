@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { format } from 'date-fns';
-import type { DayRecord } from '@/types';
-import { TASKS, REWARDS, PUNISHMENTS } from '@/types';
+import type { DayRecord, Task } from '@/types';
+import { INITIAL_TASKS, REWARDS, PUNISHMENTS } from '@/types';
 import { db } from '@/lib/db';
 
 interface AppState {
@@ -15,6 +15,7 @@ interface AppState {
   isSelectedLateStatus: boolean;
   rewardsList: string[];
   punishmentsList: string[];
+  tasksList: Task[];
   isSettingsOpen: boolean;
   
   // Actions
@@ -32,6 +33,9 @@ interface AppState {
   removeReward: (reward: string) => void;
   addPunishment: (punishment: string) => void;
   removePunishment: (punishment: string) => void;
+  addTask: (task: Task) => void;
+  removeTask: (taskId: string) => void;
+  fixJan22Record: () => Promise<void>;
   toggleSettings: (open: boolean) => void;
 }
 
@@ -48,6 +52,7 @@ export const useStore = create<AppState>((set, get) => ({
   isSelectedLateStatus: true,
   rewardsList: JSON.parse(localStorage.getItem('rewards') || JSON.stringify(REWARDS)),
   punishmentsList: JSON.parse(localStorage.getItem('punishments') || JSON.stringify(PUNISHMENTS)),
+  tasksList: JSON.parse(localStorage.getItem('tasks') || JSON.stringify(INITIAL_TASKS)),
   isSettingsOpen: false,
 
   loadTodayRecord: async () => {
@@ -73,7 +78,8 @@ export const useStore = create<AppState>((set, get) => ({
         reward: getRandomItem(rewardsList),
         punishment: getRandomItem(punishmentsList),
       };
-      TASKS.forEach(task => {
+      const { tasksList } = get();
+      tasksList.forEach(task => {
         record!.tasks[task.id] = { completed: false };
       });
       await db.saveRecord(record);
@@ -100,7 +106,7 @@ export const useStore = create<AppState>((set, get) => ({
     const { todayRecord } = get();
     if (!todayRecord) return;
 
-    const taskState = todayRecord.tasks[taskId];
+    const taskState = todayRecord.tasks[taskId] || { completed: false };
     const now = new Date();
     const nowTime = format(now, 'HH:mm');
 
@@ -117,8 +123,9 @@ export const useStore = create<AppState>((set, get) => ({
     };
 
     // Check if all tasks are completed
-    const allCompleted = TASKS.every(
-      task => updatedRecord.tasks[task.id].completed
+    const { tasksList } = get();
+    const allCompleted = tasksList.every(
+      task => updatedRecord.tasks[task.id]?.completed
     );
     updatedRecord.allCompleted = allCompleted;
 
@@ -293,6 +300,78 @@ export const useStore = create<AppState>((set, get) => ({
     const newList = get().punishmentsList.filter(p => p !== punishment);
     localStorage.setItem('punishments', JSON.stringify(newList));
     set({ punishmentsList: newList });
+  },
+
+  addTask: async (task: Task) => {
+    const { tasksList, todayRecord } = get();
+    const newList = [...tasksList, task];
+    localStorage.setItem('tasks', JSON.stringify(newList));
+    set({ tasksList: newList });
+
+    // Update today record if exists
+    if (todayRecord) {
+        const updatedRecord = {
+            ...todayRecord,
+            tasks: {
+                ...todayRecord.tasks,
+                [task.id]: { completed: false }
+            }
+        };
+        await db.saveRecord(updatedRecord);
+        set({ todayRecord: updatedRecord });
+    }
+  },
+
+  removeTask: (taskId: string) => {
+    const newList = get().tasksList.filter(t => t.id !== taskId);
+    localStorage.setItem('tasks', JSON.stringify(newList));
+    set({ tasksList: newList });
+  },
+
+  fixJan22Record: async () => {
+    await db.init();
+    const targetDate = '2026-01-22'; // Use current year
+    const record = await db.getRecord(targetDate);
+    
+    // User said "other then 22 JAN i was able to do it everyday"
+    // Implies 22 Jan was NOT able to do it (Failed).
+    // Ensure it exists and is marked incomplete.
+    
+    const { tasksList, rewardsList, punishmentsList } = get();
+    
+    let updatedRecord: DayRecord;
+    
+    if (record) {
+       console.log('Fixing Jan 22 Record (Existing):', record);
+       updatedRecord = { 
+         ...record, 
+         allCompleted: false, // Ensure incomplete
+         rewardShown: true, // Don't show new dialogs repeatedly check
+         punishment: record.punishment || getRandomItem(punishmentsList)
+       };
+    } else {
+       console.log('Creating Jan 22 Record (Missing) as Failed');
+       updatedRecord = {
+        date: targetDate,
+        tasks: {},
+        allCompleted: false,
+        completedBeforeDeadline: false,
+        reward: getRandomItem(rewardsList),
+        punishment: getRandomItem(punishmentsList),
+        rewardShown: true // Assume processed to avoid popup spam on load
+      };
+      tasksList.forEach(task => {
+        updatedRecord.tasks[task.id] = { completed: false };
+      });
+    }
+    
+    await db.saveRecord(updatedRecord);
+    console.log('Jan 22 Record Updated:', updatedRecord);
+    
+    // If we are currently viewing Jan 22 (unlikely but possible if testing), reload
+    if (get().currentDate === targetDate) {
+        set({ todayRecord: updatedRecord });
+    }
   },
 
   toggleSettings: (open: boolean) => set({ isSettingsOpen: open }),

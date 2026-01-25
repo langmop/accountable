@@ -2,7 +2,7 @@ export interface Task {
   id: string;
   name: string;
   duration: string;
-  icon: 'code' | 'project' | 'gym';
+  icon: 'code' | 'project' | 'gym' | 'other';
 }
 
 export interface DayRecord {
@@ -21,7 +21,7 @@ export interface DayRecord {
   rewardShown?: boolean;
 }
 
-export const TASKS: Task[] = [
+export const INITIAL_TASKS: Task[] = [
   { id: 'dsa', name: '2hr DSA', duration: '2 hours', icon: 'code' },
   { id: 'project', name: '2hr Project Build + System Design', duration: '2 hours', icon: 'project' },
   { id: 'gym', name: 'Gym', duration: '1 hour', icon: 'gym' },

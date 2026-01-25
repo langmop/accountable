@@ -10,7 +10,6 @@ import { RewardDialog } from '@/components/RewardDialog';
 import { PunishmentDialog } from '@/components/PunishmentDialog';
 import { SettingsDialog } from '@/components/SettingsDialog';
 import { useStore } from '@/store/useStore';
-import { TASKS } from '@/types';
 import { PlusCircle } from 'lucide-react';
 
 function App() {
@@ -26,13 +25,17 @@ function App() {
     closeRewardDialog,
     closePunishmentDialog,
     toggleSettings,
+    tasksList,
+    fixJan22Record,
   } = useStore();
 
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
-    loadTodayRecord().then(() => {
-      useStore.getState().checkLastUnclaimedResult();
+    fixJan22Record().then(() => {
+      loadTodayRecord().then(() => {
+        useStore.getState().checkLastUnclaimedResult();
+      });
     });
     
     // Check results on mount
@@ -147,7 +150,7 @@ function App() {
                 </span>
               </h2>
               <div className="space-y-4">
-                {TASKS.map(task => (
+                {tasksList.map(task => (
                   <TaskCard
                     key={task.id}
                     task={task}

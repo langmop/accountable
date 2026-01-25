@@ -4,7 +4,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Trophy, AlertTriangle, Clock, Calendar, Gift, Zap } from 'lucide-react';
 import { format } from 'date-fns';
-import { TASKS } from '@/types';
 import type { DayRecord } from '@/types';
 import { useStore } from '@/store/useStore';
 
@@ -14,12 +13,12 @@ interface DailyProgressProps {
 }
 
 export function DailyProgress({ record, currentTime }: DailyProgressProps) {
-  const { viewRecordResult, checkAndShowResult } = useStore();
+  const { viewRecordResult, checkAndShowResult, tasksList } = useStore();
   
   if (!record) return null;
 
-  const completedCount = TASKS.filter(t => record.tasks[t.id]?.completed).length;
-  const progress = (completedCount / TASKS.length) * 100;
+  const completedCount = tasksList.filter(t => record.tasks[t.id]?.completed).length;
+  const progress = (completedCount / tasksList.length) * 100;
   const currentHour = currentTime.getHours();
   const currentMinute = currentTime.getMinutes();
   
@@ -82,7 +81,7 @@ export function DailyProgress({ record, currentTime }: DailyProgressProps) {
                 {completedCount}
               </span>
               <span className="text-xl font-bold text-muted-foreground/40">/</span>
-              <span className="text-xl font-bold text-muted-foreground/40">{TASKS.length}</span>
+              <span className="text-xl font-bold text-muted-foreground/40">{tasksList.length}</span>
             </div>
             <span className="text-sm font-bold text-primary/80 bg-primary/5 px-3 py-1 rounded-full mt-1">
               {Math.round(progress)}% progress
